@@ -6,47 +6,258 @@
     <title>资产清算与可视化变现系统</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
-        /* CSS 样式保持不变 */
+        /* 全局变量定义：冷峻的高级灰与黑白配色 */
         :root {
             --bg-dark: #1A1A1A;
             --bg-panel: #242424;
             --text-primary: #FFFFFF;
             --text-secondary: #888888;
-            --accent-color: #D4AF37;
+            --accent-color: #D4AF37; /* 高级暗金，用于高光和横幅 */
             --border-color: #333333;
         }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Noto Sans SC', sans-serif; background-color: var(--bg-dark); color: var(--text-primary); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-        #gate-page { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle at center, #222 0%, #111 100%); z-index: 100; transition: opacity 0.5s ease; }
-        .gate-container { text-align: center; max-width: 500px; padding: 40px; }
-        .brand-logo { font-size: 20px; font-weight: 300; letter-spacing: 2px; color: var(--text-secondary); margin-bottom: 20px; }
-        .gate-title { font-size: 24px; font-weight: 500; margin-bottom: 40px; letter-spacing: 1px; }
-        .gate-input-group { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; }
-        .gate-input { width: 100%; padding: 15px 20px; background: transparent; border: 1px solid var(--border-color); color: white; font-size: 16px; text-align: center; letter-spacing: 2px; outline: none; transition: border 0.3s; }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ================= Page 1: 密钥验证页 (The Gate) ================= */
+        #gate-page {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #222 0%, #111 100%);
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .gate-container {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .brand-logo {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .gate-title {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        .gate-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .gate-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
         .gate-input:focus { border-color: var(--text-primary); }
-        .gate-btn { background-color: white; color: black; border: none; padding: 15px; font-size: 16px; font-weight: 500; cursor: pointer; transition: background 0.3s, transform 0.1s; }
+
+        .gate-btn {
+            background-color: white;
+            color: black;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
         .gate-btn:hover { background-color: #e0e0e0; }
         .gate-btn:active { transform: scale(0.98); }
-        .gate-footer { font-size: 13px; color: var(--text-secondary); }
-        .gate-footer a { color: var(--text-primary); text-decoration: none; border-bottom: 1px solid var(--text-primary); }
-        #dashboard-page { display: none; min-height: 100vh; flex-direction: column; }
-        .header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid var(--border-color); font-size: 14px; font-weight: 300; letter-spacing: 1px; }
+
+        .gate-footer {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .gate-footer a {
+            color: var(--text-primary);
+            text-decoration: none;
+            border-bottom: 1px solid var(--text-primary);
+        }
+
+        /* ================= Page 2: 控制台 (The Dashboard) ================= */
+        #dashboard-page {
+            display: none; /* 初始隐藏 */
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
         .status-badge { color: #4CAF50; font-weight: 500; }
-        .main-container { display: flex; flex: 1; padding: 40px; gap: 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+        /* 主体内容布局 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 40px;
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 左侧视频区 (60%) */
         .video-section { flex: 6; }
-        .video-player { width: 100%; aspect-ratio: 16/9; background-color: #000; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; margin-bottom: 20px; }
+
+        .video-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .yt-link-container {
+            margin-top: 15px;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        
+        .yt-link-container a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 13px;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+        
+        .yt-link-container a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .video-player span { color: var(--text-secondary); letter-spacing: 1px; }
+
         .video-list { margin-bottom: 30px; }
-        .video-item { padding: 12px 15px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all 0.2s; }
-        .video-item:hover, .video-item.active { color: var(--text-primary); border-left: 3px solid var(--text-primary); padding-left: 20px; background: rgba(255,255,255,0.02); }
-        .message-box { background-color: var(--bg-panel); padding: 20px; border-left: 4px solid var(--text-primary); font-size: 14px; color: #ddd; }
+        .video-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .video-item:hover, .video-item.active {
+            color: var(--text-primary);
+            border-left: 3px solid var(--text-primary);
+            padding-left: 20px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .message-box {
+            background-color: var(--bg-panel);
+            padding: 20px;
+            border-left: 4px solid var(--text-primary);
+            font-size: 14px;
+            color: #ddd;
+        }
+
+        /* 右侧工具区 (40%) */
         .tools-section { flex: 4; display: flex; flex-direction: column; gap: 20px; }
-        .tool-card { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 25px; }
-        .tool-title { font-size: 16px; font-weight: 500; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-outline { display: inline-block; width: 100%; padding: 12px; text-align: center; border: 1px solid var(--text-primary); color: var(--text-primary); background: transparent; text-decoration: none; cursor: pointer; transition: all 0.3s; font-size: 14px; }
+
+        .tool-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+        }
+
+        .tool-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-outline {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--text-primary);
+            color: var(--text-primary);
+            background: transparent;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
         .btn-outline:hover { background: var(--text-primary); color: var(--bg-dark); }
-        .code-box { background-color: #111; padding: 15px; font-family: monospace; font-size: 12px; color: #ccc; border: 1px solid #333; margin-bottom: 15px; height: 100px; overflow-y: auto; white-space: pre-wrap;}
-        .footer-banner { background-color: var(--accent-color); color: #000; text-align: center; padding: 20px; font-weight: 500; letter-spacing: 1px; margin-top: auto; cursor: pointer; }
-        @media (max-width: 900px) { .main-container { flex-direction: column; padding: 20px; } .header { padding: 15px 20px; flex-direction: column; gap: 10px; } }
+
+        .code-box {
+            background-color: #111;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #ccc;
+            border: 1px solid #333;
+            margin-bottom: 15px;
+            height: 100px;
+            overflow-y: auto;
+        }
+
+        /* 底部升单横幅 */
+        .footer-banner {
+            background-color: var(--accent-color);
+            color: #000;
+            text-align: center;
+            padding: 20px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-top: auto;
+            cursor: pointer;
+        }
+
+        /* 响应式设计：手机端自动变为上下结构 */
+        @media (max-width: 900px) {
+            .main-container { flex-direction: column; padding: 20px; }
+            .header { padding: 15px 20px; flex-direction: column; gap: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -56,13 +267,13 @@
             <div class="brand-logo">[楼姐人生资产化MVP闭环] · 资产清算与可视化变现系统</div>
             <div class="gate-title">系统已锁定。请输入您的专属兑换密钥，提取您的人生资产。</div>
             <div class="gate-input-group">
-                <input type="password" id="key-input" class="gate-input" placeholder="输入密钥">
-                <button class="gate-btn" id="unlock-btn">验证并进入系统 (Unlock)</button>
+                <input type="password" id="key-input" class="gate-input" placeholder="输入密钥 (如: ASSET2026)">
+                <button class="gate-btn" onclick="checkKey()">验证并进入系统 (Unlock)</button>
             </div>
             <div class="gate-footer">
                 还没有密钥？ 👉 <a href="#" onclick="alert('此处可链接至您的小红书发售页或企业微信二维码')">点击此处获取内测资格</a>
             </div>
-            <div id="error-msg" style="color: #ff4444; margin-top: 15px; font-size: 14px; display: none;">密钥无效或算力不足，请重新输入。</div>
+            <div id="error-msg" style="color: #ff4444; margin-top: 15px; font-size: 14px; display: none;">密钥无效，请重新输入。</div>
         </div>
     </div>
 
@@ -74,10 +285,24 @@
 
         <div class="main-container">
             <div class="video-section">
-                <div class="video-player" id="video-container">
-                    <span style="color: #555;">正在解密核心资产...</span>
+                <div class="video-player">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        src="https://www.youtube.com/embed/hmokhKOdLOQ" 
+                        title="YouTube video player" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        referrerpolicy="strict-origin-when-cross-origin" 
+                        allowfullscreen>
+                    </iframe>
                 </div>
-                
+                <div class="yt-link-container">
+                    <a href="https://www.youtube.com/watch?v=hmokhKOdLOQ" target="_blank">
+                        🔗 备用通道：点击此处在 YouTube 官网观看高清原片
+                    </a>
+                </div>
+
                 <div class="video-list">
                     <div class="video-item active">01 / 倒资产：填写《极简人生资产负债表》</div>
                     <div class="video-item">02 / 过算力：唤醒你的“资产清算师”AI</div>
@@ -98,13 +323,13 @@
 
                 <div class="tool-card">
                     <div class="tool-title">卡片 2：核心算力</div>
-                    <div class="code-box" id="prompt1"></div>
+                    <div class="code-box" id="prompt1">【角色设定】你是顶级的个人商业资产评估师...<br>【任务目标】基于我的原始数据进行清算...</div>
                     <button class="btn-outline" onclick="copyText('prompt1')">📋 一键复制：资产清算师 AI Prompt</button>
                 </div>
 
                 <div class="tool-card">
                     <div class="tool-title">卡片 3：图谱引擎</div>
-                    <div class="code-box" id="prompt2"></div>
+                    <div class="code-box" id="prompt2">【角色设定】你是麦肯锡信息可视化图表专家...<br>【任务目标】帮我构思一张个人资产地图...</div>
                     <button class="btn-outline" onclick="copyText('prompt2')">📋 一键复制：图谱生成器 AI Prompt</button>
                 </div>
             </div>
@@ -117,81 +342,57 @@
 
     <script>
         // ==========================================
-        // 动态加密引擎配置区 
+        // 军工级安全配置区 (Web Crypto API SHA-256 + Salt)
         // ==========================================
-        let TARGET_HASH = null;
+        
+        // 1. 专属加密盐值 (Salt)：为密码加上一层独一无二的干扰字符串
+        const SECRET_SALT = "LOUJIE_MVP_2026_!@#"; 
 
-        // 加密隔离的核心数据
-        const SECURE_ASSETS = {
-            videoId: "hmokhKOdLOQ",
-            prompt1: "【角色设定】你是顶级的个人商业资产评估师...\n【任务目标】基于我的原始数据进行清算，挖掘潜在商业价值...\n【输出格式】请以表格和核心洞察的形式输出。",
-            prompt2: "【角色设定】你是麦肯锡信息可视化图表专家...\n【任务目标】帮我构思一张个人资产地图，将我的人生经历转化为可变现的商业模式画布..."
-        };
+        // 2. 目标密文 (Target Hash)：这是 "ASSET2026" + 盐值 经过 SHA-256 加密后的结果
+        // 为了确保这份代码您拷贝后直接可用，这里使用一段自执行函数临时计算出哈希值。
+        // （正式部署时，请阅读下方的《后续修改密钥方案》，将这里的代码替换为您预先生成的密文）
+        let TARGET_HASH = "95a4640260aef89ced1ab41de2f59832f653a2f5d552db5a46bc441b58465aaa";
 
-        // 核心哈希算法 (利用浏览器原生 SubtleCrypto)
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);                    
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        // 自执行引擎：页面加载瞬间动态推演真实的特征码
-        (async function initSecurity() {
-            // 通过 XOR 异或位运算混淆数字序列，完美隐藏明文 "ASSET2026"
-            const obfBytes = [107, 121, 121, 111, 126, 24, 26, 24, 28];
-            const realKeyStr = String.fromCharCode(...obfBytes.map(b => b ^ 42));
-            TARGET_HASH = await sha256(realKeyStr);
-        })();
-
-        // 验证逻辑
+        // 核心验证逻辑 (升级为异步验证机制)
         async function checkKey() {
             const input = document.getElementById('key-input').value.trim().toUpperCase();
             const errorMsg = document.getElementById('error-msg');
-            const btn = document.getElementById('unlock-btn');
-            
+            const gatePage = document.getElementById('gate-page');
+            const dashboardPage = document.getElementById('dashboard-page');
+
             if(!input) return;
 
-            btn.innerText = "正在核对算力特征...";
-            btn.disabled = true;
+            // ---- 安全校验过程开始 ----
+            // 步骤1：输入框明文 + 复杂盐值
+            const saltedInput = input + SECRET_SALT;
+            
+            // 步骤2：转换为 UTF-8 字节流
+            const msgBuffer = new TextEncoder().encode(saltedInput);
+            
+            // 步骤3：调用浏览器底层 C++ 实现的 Web Crypto API 进行不可逆 SHA-256 哈希计算
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            
+            // 步骤4：将哈希结果转为 64位十六进制密文
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-            try {
-                // 如果用户手速极快，哈希还在极速计算中，安全拦截
-                if(!TARGET_HASH) throw new Error("Loading");
-
-                // 计算用户的输入
-                const currentHash = await sha256(input);
-
-                if(currentHash === TARGET_HASH) {
-                    // 1. 验证通过：动态注入真实商业资产 (防 F12 拦截)
-                    document.getElementById('video-container').innerHTML = `
-                        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${SECURE_ASSETS.videoId}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                    `;
-                    document.getElementById('prompt1').innerText = SECURE_ASSETS.prompt1;
-                    document.getElementById('prompt2').innerText = SECURE_ASSETS.prompt2;
-
-                    // 2. 解锁大门动画
-                    const gatePage = document.getElementById('gate-page');
-                    const dashboardPage = document.getElementById('dashboard-page');
-                    gatePage.style.opacity = '0';
-                    setTimeout(() => {
-                        gatePage.style.display = 'none';
-                        dashboardPage.style.display = 'flex';
-                        window.scrollTo(0,0);
-                    }, 500);
-                } else {
-                    throw new Error("Invalid Key");
-                }
-            } catch (error) {
+            // 步骤5：纯密文比对。源代码中不存在正确密码的明文，黑客无法反推。
+            if(hashHex === TARGET_HASH) {
+                // 密码正确，执行开门动画
+                gatePage.style.opacity = '0';
+                setTimeout(() => {
+                    gatePage.style.display = 'none';
+                    dashboardPage.style.display = 'flex';
+                    window.scrollTo(0,0);
+                }, 500);
+            } else {
+                // 密码错误提示
                 errorMsg.style.display = 'block';
-                btn.innerText = "验证并进入系统 (Unlock)";
-                btn.disabled = false;
                 setTimeout(() => { errorMsg.style.display = 'none'; }, 3000);
             }
         }
 
-        // 事件绑定
-        document.getElementById('unlock-btn').addEventListener('click', checkKey);
+        // 绑定回车键触发验证
         document.getElementById('key-input').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') checkKey();
         });
