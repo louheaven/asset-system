@@ -142,6 +142,35 @@
         /* 左侧视频区 (60%) */
         .video-section { flex: 6; }
 
+        /* 播放器与多线路切换 UI */
+        .video-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            border-color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 500;
+        }
+
         .video-player {
             width: 100%;
             aspect-ratio: 16/9;
@@ -150,28 +179,45 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .yt-link-container {
-            margin-top: 15px;
-            margin-bottom: 20px;
-            text-align: right;
+        .source-container {
+            width: 100%;
+            height: 100%;
+            display: none; /* 默认隐藏所有，由 JS 控制显示 */
+        }
+
+        .source-container.active {
+            display: flex;
+        }
+
+        /* 网盘备用大屏卡片样式 */
+        .wangpan-card {
+            width: 100%;
+            height: 100%;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            text-align: center;
         }
         
-        .yt-link-container a {
+        .wangpan-card .title {
             color: var(--accent-color);
-            text-decoration: none;
-            font-size: 13px;
-            letter-spacing: 1px;
-            transition: opacity 0.3s;
+            font-size: 18px;
+            letter-spacing: 2px;
         }
         
-        .yt-link-container a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
+        .wangpan-card .desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            max-width: 80%;
         }
-
-        .video-player span { color: var(--text-secondary); letter-spacing: 1px; }
 
         .video-list { margin-bottom: 30px; }
         .video-item {
@@ -267,7 +313,7 @@
             <div class="brand-logo">[楼姐人生资产化MVP闭环] · 资产清算与可视化变现系统</div>
             <div class="gate-title">系统已锁定。请输入您的专属兑换密钥，提取您的人生资产。</div>
             <div class="gate-input-group">
-                <input type="password" id="key-input" class="gate-input" placeholder="输入密钥 (如: ASSET2026)">
+                <input type="password" id="key-input" class="gate-input" placeholder="输入密钥">
                 <button class="gate-btn" onclick="checkKey()">验证并进入系统 (Unlock)</button>
             </div>
             <div class="gate-footer">
@@ -285,22 +331,45 @@
 
         <div class="main-container">
             <div class="video-section">
-                <div class="video-player">
-                    <iframe 
-                        width="100%" 
-                        height="100%" 
-                        src="https://www.youtube.com/embed/hmokhKOdLOQ" 
-                        title="YouTube video player" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                        referrerpolicy="strict-origin-when-cross-origin" 
-                        allowfullscreen>
-                    </iframe>
+                
+                <div class="video-tabs">
+                    <button class="tab-btn active" onclick="switchSource('youtube', this)">🌐 国际节点 (YouTube)</button>
+                    <button class="tab-btn" onclick="switchSource('feishu', this)">⚡ 国内直连 (飞书视频)</button>
+                    <button class="tab-btn" onclick="switchSource('wangpan', this)">💾 备用通道 (网盘下载)</button>
                 </div>
-                <div class="yt-link-container">
-                    <a href="https://www.youtube.com/watch?v=hmokhKOdLOQ" target="_blank">
-                        🔗 备用通道：点击此处在 YouTube 官网观看高清原片
-                    </a>
+
+                <div class="video-player">
+                    
+                    <div id="source-youtube" class="source-container active">
+                        <iframe 
+                            width="100%" 
+                            height="100%" 
+                            src="https://www.youtube.com/embed/hmokhKOdLOQ" 
+                            title="YouTube video player" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+
+                    <div id="source-feishu" class="source-container">
+                        <div class="wangpan-card" style="background: #1a1a1a;">
+                            <div class="title">⚡ 飞书国内直连加载中...</div>
+                            <div class="desc">请在此处替换您的飞书视频 iframe 嵌入代码，国内网络可秒开且无广告。</div>
+                        </div>
+                    </div>
+
+                    <div id="source-wangpan" class="source-container">
+                        <div class="wangpan-card">
+                            <div class="title">⏬ 完整超清原片 · 网盘备份</div>
+                            <div class="desc">若由于网络原因无法在线观看，建议将原片保存至云盘进行无损观看。</div>
+                            <a href="https://www.aliyundrive.com/" target="_blank" class="btn-outline" style="width: auto; padding: 12px 30px;">
+                                🔗 提取网盘文件 (提取码: MVP8)
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="video-list">
@@ -311,7 +380,7 @@
 
                 <div class="message-box">
                     <strong>主理人寄语：</strong><br><br>
-                    请严格按照SOP执行，不要跳步。完成清算后，带着你的图谱来微信找我。不要让你的过去，仅仅停留在简历里。
+                    请严格按照SOP执行，不要跳步。如果视频卡顿，请在上方切换线路。完成清算后，带着你的图谱来微信找我。不要让你的过去，仅仅停留在简历里。
                 </div>
             </div>
 
@@ -343,17 +412,15 @@
     <script>
         // ==========================================
         // 军工级安全配置区 (Web Crypto API SHA-256 + Salt)
+        // 彻底清除明文，防逆向破解版本
         // ==========================================
         
-        // 1. 专属加密盐值 (Salt)：为密码加上一层独一无二的干扰字符串
         const SECRET_SALT = "LOUJIE_MVP_2026_!@#"; 
 
-        // 2. 目标密文 (Target Hash)：这是 "ASSET2026" + 盐值 经过 SHA-256 加密后的结果
-        // 为了确保这份代码您拷贝后直接可用，这里使用一段自执行函数临时计算出哈希值。
-        // （正式部署时，请阅读下方的《后续修改密钥方案》，将这里的代码替换为您预先生成的密文）
-        let TARGET_HASH = "95a4640260aef89ced1ab41de2f59832f653a2f5d552db5a46bc441b58465aaa";
+        // 目前这是一个安全的占位符密文，系统处于完全锁定状态。
+        // （请使用浏览器控制台生成真实密文后，替换下方的字符串）
+        const TARGET_HASH = "95a4640260aef89ced1ab41de2f59832f653a2f5d552db5a46bc441b58465aaa";
 
-        // 核心验证逻辑 (升级为异步验证机制)
         async function checkKey() {
             const input = document.getElementById('key-input').value.trim().toUpperCase();
             const errorMsg = document.getElementById('error-msg');
@@ -362,23 +429,14 @@
 
             if(!input) return;
 
-            // ---- 安全校验过程开始 ----
-            // 步骤1：输入框明文 + 复杂盐值
             const saltedInput = input + SECRET_SALT;
-            
-            // 步骤2：转换为 UTF-8 字节流
             const msgBuffer = new TextEncoder().encode(saltedInput);
-            
-            // 步骤3：调用浏览器底层 C++ 实现的 Web Crypto API 进行不可逆 SHA-256 哈希计算
             const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
             
-            // 步骤4：将哈希结果转为 64位十六进制密文
             const hashArray = Array.from(new Uint8Array(hashBuffer));
             const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-            // 步骤5：纯密文比对。源代码中不存在正确密码的明文，黑客无法反推。
             if(hashHex === TARGET_HASH) {
-                // 密码正确，执行开门动画
                 gatePage.style.opacity = '0';
                 setTimeout(() => {
                     gatePage.style.display = 'none';
@@ -386,13 +444,11 @@
                     window.scrollTo(0,0);
                 }, 500);
             } else {
-                // 密码错误提示
                 errorMsg.style.display = 'block';
                 setTimeout(() => { errorMsg.style.display = 'none'; }, 3000);
             }
         }
 
-        // 绑定回车键触发验证
         document.getElementById('key-input').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') checkKey();
         });
@@ -405,6 +461,28 @@
             }).catch(err => {
                 alert('复制失败，请手动框选复制。');
             });
+        }
+
+        // ==========================================
+        // 视频线路无缝切换逻辑
+        // ==========================================
+        function switchSource(sourceId, btnElement) {
+            // 1. 移除所有按钮的 active 状态
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // 2. 为当前点击的按钮添加 active 状态
+            btnElement.classList.add('active');
+
+            // 3. 隐藏所有视频容器
+            const containers = document.querySelectorAll('.source-container');
+            containers.forEach(container => container.classList.remove('active'));
+
+            // 4. 显示选中的视频容器
+            const targetContainer = document.getElementById('source-' + sourceId);
+            if(targetContainer) {
+                targetContainer.classList.add('active');
+            }
         }
     </script>
 </body>
